@@ -18,7 +18,7 @@ OUTPUT_RAW = Path("data/raw/Steam_Reviews_Raw.jsonl")
 
 MIN_WORDS = 10
 LANGUAGE = "english"
-FILTER = "all"           
+FILTER = "recent"           
 REVIEWS_PER_GAME = 3000
 
 SLEEP_SECONDS = 1.0
@@ -26,7 +26,7 @@ MAX_RETRIES = 5
 TIMEOUT_SECONDS = 30
 
 GAMES = [
-    {"appid": 1172620, "game name": "Sea of thieves",      "genre": "Adventure"},
+    {"appid": 1172620, "game_name": "Sea of thieves",      "genre": "Adventure"},
     {"appid": 2807960, "game_name": "Battlefield 6",       "genre": "FPS"},
     {"appid": 1245620, "game_name": "Elden Ring",          "genre": "RPG"},
     {"appid": 949230,  "game_name": "Cities: Skylines II", "genre": "Simulation"},
