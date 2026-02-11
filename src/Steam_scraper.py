@@ -21,9 +21,9 @@ LANGUAGE = "english"     # Steam API accepts "english" or "all"
 FILTER = "all"           # "all" for all-time, "recent" for recent
 REVIEWS_PER_GAME = 3000  # EXACT target per game
 
-SLEEP_SECONDS = 1.0      # polite rate limiting
+SLEEP_SECONDS = 2.0      # polite rate limiting
 MAX_RETRIES = 5
-TIMEOUT_SECONDS = 30
+TIMEOUT_SECONDS = 60
 
 
 GAMES = [
