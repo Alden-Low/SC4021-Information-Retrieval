@@ -16,14 +16,14 @@ HEADERS = {
 
 OUTPUT_RAW = Path("data/raw/Steam_Reviews_Raw.jsonl")
 
-MIN_WORDS = 10
-LANGUAGE = "english"
-FILTER = "recent"           
-REVIEWS_PER_GAME = 3000
+MIN_WORDS = 10 #filter out very short reviews <10 words
+LANGUAGE = "english" #only fetch English reviews(might add others later)
+FILTER = "recent" #takes more recent reviews first        
+REVIEWS_PER_GAME = 3000 #target number of reviews to fetch per game
 
-SLEEP_SECONDS = 1.0
+SLEEP_SECONDS = 1.0 #sleep between requests to avoid rate limiting
 MAX_RETRIES = 5
-TIMEOUT_SECONDS = 30
+TIMEOUT_SECONDS = 30 
 
 GAMES = [
     {"appid": 1172620, "game_name": "Sea of thieves",      "genre": "Adventure"},
@@ -42,20 +42,12 @@ def word_count(text: str) -> int:
 
 
 def fetch_reviews_page(appid: int, cursor: str) -> Dict[str, Any]:
-    """
-    Fetch one page of reviews from Steam API
-    
-    FIXES APPLIED:
-    1. Better error handling for cursor issues
-    2. Explicit validation of response structure
-    3. More informative error messages
-    """
     params = {
         "json": 1,
         "cursor": cursor,
-        "num_per_page": 100,
-        "filter": FILTER,
-        "language": LANGUAGE,
+        "num_per_page": 100, #max allowed by Steam API
+        "filter": FILTER, #relevance
+        "language": LANGUAGE, 
         "purchase_type": "all",
         "review_type": "all",
     }
@@ -86,10 +78,6 @@ def fetch_reviews_page(appid: int, cursor: str) -> Dict[str, Any]:
             except ValueError as e:
                 raise RuntimeError(f"JSON decode failed (status={r.status_code})") from e
 
-            # ================================================================
-            # FIX #1: Better validation of API response
-            # ================================================================
-            # WHY: Sometimes success=2 means "end of results" not an error
             success = data.get("success")
             if success not in (1, 2):  # 1=more results, 2=end of results
                 raise RuntimeError(f"Steam API returned success={success}")
@@ -115,15 +103,6 @@ def append_jsonl(path: Path, obj: Dict[str, Any]) -> None:
 
 
 def crawl_game(game: Dict[str, Any], out_path: Path) -> int:
-    """
-    Crawl exactly REVIEWS_PER_GAME valid reviews for one game and append to JSONL.
-    
-    MAJOR FIXES APPLIED:
-    1. Better cursor handling
-    2. Detection of "end of reviews"
-    3. Fallback strategies when target not reached
-    4. More detailed progress reporting
-    """
     appid = int(game["appid"])
     game_name = str(game["game_name"])
     genre = str(game["genre"])
@@ -131,11 +110,6 @@ def crawl_game(game: Dict[str, Any], out_path: Path) -> int:
     cursor = "*"  # Always start fresh with asterisk
     collected = 0
     seen_review_ids = set()
-    
-    # ========================================================================
-    # FIX #2: Track pagination issues
-    # ========================================================================
-    # WHY: Helps us understand when we're stuck
     pages_fetched = 0
     consecutive_empty_pages = 0
     MAX_EMPTY_PAGES = 3  # Stop after 3 empty pages in a row
@@ -143,9 +117,6 @@ def crawl_game(game: Dict[str, Any], out_path: Path) -> int:
     print(f"\n=== Crawling {game_name} (appid={appid}, genre={genre}) ===")
 
     while collected < REVIEWS_PER_GAME:
-        # ====================================================================
-        # FIX #3: Detect stuck pagination early
-        # ====================================================================
         if consecutive_empty_pages >= MAX_EMPTY_PAGES:
             print(f"[WARN] Stopping early: {consecutive_empty_pages} consecutive empty pages")
             print(f"[WARN] Game likely has fewer than {REVIEWS_PER_GAME} valid reviews available")
@@ -158,20 +129,10 @@ def crawl_game(game: Dict[str, Any], out_path: Path) -> int:
             break
 
         pages_fetched += 1
-        
-        # ====================================================================
-        # FIX #4: Check for end-of-results signal from Steam
-        # ====================================================================
-        # WHY: success=2 explicitly means "no more reviews"
         success = data.get("success", 0)
         if success == 2:
             print(f"[INFO] Steam API indicates no more reviews available (success=2)")
             break
-
-        # ====================================================================
-        # FIX #5: Validate cursor progression
-        # ====================================================================
-        # WHY: If cursor doesn't change, we're stuck in a loop
         old_cursor = cursor
         new_cursor = data.get("cursor", "")
         
@@ -182,27 +143,21 @@ def crawl_game(game: Dict[str, Any], out_path: Path) -> int:
         
         cursor = new_cursor
         
-        # SAFETY CHECK: If cursor didn't change, we're stuck
+        #If cursor didn't change, it might be stuck
         if cursor == old_cursor and old_cursor != "*":
             print(f"[WARN] Cursor not advancing (stuck at: {cursor[:50]}...)")
             consecutive_empty_pages += 1
         else:
             consecutive_empty_pages = 0  # Reset on successful progression
 
-        # ====================================================================
-        # PROCESS REVIEWS
-        # ====================================================================
         reviews: List[Dict[str, Any]] = data.get("reviews", [])
-        
         if not reviews:
             print(f"[INFO] Empty review batch (page {pages_fetched})")
             consecutive_empty_pages += 1
             time.sleep(SLEEP_SECONDS)
             continue
         
-        # Reset empty page counter when we get results
-        consecutive_empty_pages = 0
-        
+        consecutive_empty_pages = 0 # Reset on non-empty batch
         valid_in_batch = 0  # Track how many valid reviews in this batch
         
         for rv in reviews:
@@ -213,7 +168,7 @@ def crawl_game(game: Dict[str, Any], out_path: Path) -> int:
             text = (rv.get("review") or "").strip()
             lang = (rv.get("language") or "").strip().lower()
 
-            # Basic validity checks
+            #  checks
             if not review_id or not text:
                 continue
             if lang != "english":
@@ -226,13 +181,13 @@ def crawl_game(game: Dict[str, Any], out_path: Path) -> int:
             seen_review_ids.add(review_id)
 
             record = {
-                "appid": appid,
+                "appid": appid, # Steam AppID for the game
                 "game_name": game_name,
                 "genre": genre,
                 "language": lang,
-                "review_id": str(review_id),
+                "review_id": str(review_id), # Unique Steam review ID
                 "review_text": text,
-                "Steam_Vote": bool(rv.get("voted_up")),
+                "Steam_Vote": bool(rv.get("voted_up")), #steam positive/negative(NOT self tagged)
                 "playtime_minutes": rv.get("author", {}).get("playtime_forever"),
                 "timestamp_created": rv.get("timestamp_created"),
                 "timestamp_updated": rv.get("timestamp_updated"),
@@ -242,19 +197,13 @@ def crawl_game(game: Dict[str, Any], out_path: Path) -> int:
             collected += 1
             valid_in_batch += 1
 
-        # ====================================================================
-        # FIX #6: Better progress reporting
-        # ====================================================================
-        # WHY: Helps you see if you're making progress or stuck
         print(f"[PROGRESS] {game_name}: {collected}/{REVIEWS_PER_GAME} "
               f"(page {pages_fetched}, +{valid_in_batch} this batch, "
               f"total seen: {len(seen_review_ids)})")
         
         time.sleep(SLEEP_SECONDS)
 
-    # ========================================================================
-    # FIX #7: Report why we stopped
-    # ========================================================================
+
     if collected < REVIEWS_PER_GAME:
         print(f"[WARN] Only collected {collected}/{REVIEWS_PER_GAME} reviews for {game_name}")
         print(f"[WARN] This game likely doesn't have enough valid English reviews with {MIN_WORDS}+ words")
