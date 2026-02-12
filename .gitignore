@@ -206,9 +206,18 @@ marimo/_static/
 marimo/_lsp/
 __marimo__/
 
-
-data/
+# Ignore virtual environment
 .venv/
+venv/
+
+# Ignore Python cache
 __pycache__/
 *.pyc
-.env
+
+# Ignore JSONL data files only
+data/**/*.jsonl
+
+# Keep folder structure
+!data/
+!data/raw/
+!data/processed/
