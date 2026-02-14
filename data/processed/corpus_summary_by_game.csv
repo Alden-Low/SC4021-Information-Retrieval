@@ -1,0 +1,7 @@
+appid,game_name,genre,records,total_words,avg_words_per_review,pos_count,neg_count,pos_rate
+1172620,Sea of thieves,Adventure,3000,179129,59.71,2052,948,0.684
+2807960,Battlefield 6,FPS,3000,238260,79.42,1102,1898,0.3673
+1245620,Elden Ring,RPG,3000,200449,66.82,2601,399,0.867
+949230,Cities: Skylines II,Simulation,3000,230922,76.97,1240,1760,0.4133
+2669320,EA Sports FC 25,Sports,3000,140566,46.86,966,2034,0.322
+289070,Civilization VI,Strategy,3000,163305,54.44,2206,794,0.7353
