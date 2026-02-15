@@ -1,0 +1,39 @@
+services:
+    solr:
+        image: solr:9.10.1
+        networks:
+            default:
+                aliases:
+                    - localhost
+        ports:
+            - "8983:8983"
+        volumes:
+            - steam_data:/var/solr
+            - ./setup-schema.sh:/docker-entrypoint-initdb.d/setup-schema.sh
+        command:
+            - solr-precreate
+            - steam
+        healthcheck:
+            test:
+                [
+                    "CMD",
+                    "curl",
+                    "-f",
+                    "http://localhost:8983/solr/admin/info/system",
+                ]
+            interval: 10s
+            timeout: 5s
+            retries: 5
+            start_period: 15s
+    indexer:
+        build:
+            context: ./src/index
+        network_mode: "service:solr"
+        depends_on:
+            solr:
+                condition: service_healthy
+        environment:
+            - SOLR_URL=http://solr:8983/solr/steam
+
+volumes:
+    steam_data:
