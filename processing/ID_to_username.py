@@ -3,7 +3,7 @@ import requests
 from pathlib import Path
 from time import sleep
 
-API_KEY = "YOUR_STEAM_API_KEY_HERE"
+API_KEY = "10569F75C6EF4CC84D7CD4B30A5D7433"
 
 INPUT_PATH = Path("data/raw/Steam_Reviews_Raw.jsonl")
 OUTPUT_MAPPING = Path("data/processed/ID_to_username.json")
