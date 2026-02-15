@@ -3,12 +3,10 @@ import time
 import random
 from pathlib import Path
 from typing import Dict, Any, List, Optional
-
+from datetime import datetime, timezone
 import requests
 
-# ----------------------------
-# CONFIG
-# ----------------------------
+#config
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
                   "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
@@ -143,7 +141,7 @@ def crawl_game(game: Dict[str, Any], out_path: Path) -> int:
         
         cursor = new_cursor
         
-        #If cursor didn't change, it might be stuck
+        #If cursor dont change, it might be stuck
         if cursor == old_cursor and old_cursor != "*":
             print(f"[WARN] Cursor not advancing (stuck at: {cursor[:50]}...)")
             consecutive_empty_pages += 1
@@ -180,18 +178,40 @@ def crawl_game(game: Dict[str, Any], out_path: Path) -> int:
 
             seen_review_ids.add(review_id)
 
+            steamid = rv.get("author", {}).get("steamid")
+            playtime_min = rv.get("author", {}).get("playtime_forever")
+            timestamp = rv.get("timestamp_created")
+
             record = {
-                "appid": appid, # Steam AppID for the game
+                "appid": appid,  # Steam AppID for the game
                 "game_name": game_name,
                 "genre": genre,
                 "language": lang,
-                "review_id": str(review_id), # Unique Steam review ID
+                "review_id": str(review_id),  # Unique Steam review ID
+
+                "steamid": str(steamid) if steamid else None,  # SteamID of the reviewer
+
                 "review_text": text,
-                "Steam_Vote": bool(rv.get("voted_up")), #steam positive/negative(NOT self tagged)
-                "playtime_minutes": rv.get("author", {}).get("playtime_forever"),
-                "timestamp_created": rv.get("timestamp_created"),
+                "Steam_Vote": bool(rv.get("voted_up")),  # steam positive/negative (NOT self tagged)
+
+                "playtime_minutes": playtime_min,
+                "playtime_hours": ( #convert minutes to hours, rounded to 2 decimals
+                    round(playtime_min / 60, 2)
+                    if isinstance(playtime_min, (int, float))
+                    else None
+                ),  # NEW
+
+                "timestamp_created": timestamp,
+                "review_datetime_utc": ( #convert timestamp to date format
+                    datetime.fromtimestamp(timestamp, tz=timezone.utc)
+                    .strftime("%Y-%m-%dT%H:%M:%S")
+                    if isinstance(timestamp, (int, float))
+                    else None
+                ),  # NEW
+
                 "timestamp_updated": rv.get("timestamp_updated"),
             }
+
 
             append_jsonl(out_path, record)
             collected += 1
