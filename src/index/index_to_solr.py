@@ -3,7 +3,7 @@ from pathlib import Path
 from datetime import datetime, timezone
 import requests
 
-INPUT_JSONL = Path("Steam_Reviews_Raw.jsonl")  # change if needed
+INPUT_JSONL = Path("data.jsonl")  # change if needed
 SOLR_UPDATE = "http://localhost:8983/solr/steam/update"
 BATCH_SIZE = 500
 
