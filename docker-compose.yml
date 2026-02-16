@@ -9,7 +9,6 @@ services:
             - "8983:8983"
         volumes:
             - steam_data:/var/solr
-            - ./setup-schema.sh:/docker-entrypoint-initdb.d/setup-schema.sh
         command:
             - solr-precreate
             - steam
@@ -25,15 +24,31 @@ services:
             timeout: 5s
             retries: 5
             start_period: 15s
-    indexer:
+    solr-schema-setup:
+        image: curlimages/curl
+        depends_on:
+            solr:
+                condition: service_healthy
+        volumes:
+            - ./Scripts/setup-solr-schema.sh:/script.sh
+        entrypoint: ["/bin/sh", "/script.sh"]
+    solr-indexer:
         build:
             context: ./src/index
         network_mode: "service:solr"
         depends_on:
             solr:
                 condition: service_healthy
-        environment:
-            - SOLR_URL=http://solr:8983/solr/steam
+            solr-schema-setup:
+                condition: service_completed_successfully
+    website:
+        build:
+            context: ./src/website
+        ports:
+            - "3000:3000"
+        depends_on:
+            solr:
+                condition: service_healthy
 
 volumes:
     steam_data:

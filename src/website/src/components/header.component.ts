@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output, signal } from '@angular/core';
+import {Component, EventEmitter, model, output, Output, signal} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 @Component({
@@ -33,10 +33,10 @@ import { FormsModule } from '@angular/forms';
   `
 })
 export class HeaderComponent {
-  searchTerm = signal('Cyberpunk 2077');
-  @Output() search = new EventEmitter<string>();
+  protected readonly searchTerm = model.required<string>();
+  public search = output<void>()
 
   onSearch() {
-    this.search.emit(this.searchTerm());
+    this.search.emit();
   }
 }

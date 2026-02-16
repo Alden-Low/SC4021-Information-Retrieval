@@ -1,7 +1,7 @@
 #!/bin/bash
 
 echo "Checking if Solr is up..."
-until curl -s "http://localhost:8983/solr/steam/admin/ping" | grep -q "OK"; do
+until curl -s "http://solr:8983/solr/steam/admin/ping" | grep -q "OK"; do
   echo "Solr is not ready yet... sleeping"
   sleep 3
 done
@@ -21,6 +21,6 @@ curl -X POST -H 'Content-type:application/json' --data-binary '{
     { "name": "timestamp_created", "type": "pdate", "stored": true },
     { "name": "timestamp_updated", "type": "pdate", "stored": true }
   ]
-}' http://localhost:8983/solr/steam/schema
+}' http://solr:8983/solr/steam/schema
 
 echo "Attributes defined successfully."

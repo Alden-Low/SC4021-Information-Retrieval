@@ -1,6 +1,6 @@
+import {SearchSumaryModel} from "@/src/models/search-sumary-model";
 import { Component, input, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { GameData } from '../services/solr.service';
 
 @Component({
   selector: 'app-stats',
@@ -16,7 +16,7 @@ import { GameData } from '../services/solr.service';
         <div class="flex-1">
           <h2 class="text-2xl font-bold text-slate-900 dark:text-white leading-8 mb-1">Search Summary</h2>
           <p class="text-sm text-slate-500 dark:text-slate-400 leading-5">
-            Showing <span class="font-bold text-slate-900 dark:text-white">{{ data().records | number }}</span> of reviews matching filters
+            Found <span class="font-bold text-slate-900 dark:text-white">{{ data().reviews_count }}</span> of reviews matching filters.
           </p>
         </div>
         
@@ -67,10 +67,10 @@ import { GameData } from '../services/solr.service';
 
       <div class="flex justify-between text-xs font-medium">
         <span class="text-primary flex items-center gap-1">
-          <span class="material-icons-outlined text-sm">thumb_up</span> {{ data().pos_count | number }} Positive
+          <span class="material-icons-outlined text-sm">thumb_up</span> {{ data().positive_count }} Positive
         </span>
         <span class="text-negative flex items-center gap-1">
-          {{ data().neg_count | number }} Negative <span class="material-icons-outlined text-sm">thumb_down</span>
+          {{ data().negative_count }} Negative <span class="material-icons-outlined text-sm">thumb_down</span>
         </span>
       </div>
 
@@ -78,18 +78,17 @@ import { GameData } from '../services/solr.service';
   `
 })
 export class StatsComponent {
-  data = input.required<GameData>();
+  data = input.required<SearchSumaryModel>();
   
-  percentage = computed(() => Math.round(this.data().pos_rate * 100));
-  isPositive = computed(() => this.data().pos_rate >= 0.70);
+  positive_rate = computed(() => this.data().positive_count / this.data().reviews_count);
+  percentage = computed(() => Math.round(this.positive_rate() * 100));
   
   sentimentLabel = computed(() => {
-    const rate = this.data().pos_rate;
-    if (rate >= 0.95) return 'Overwhelmingly Positive';
-    if (rate >= 0.80) return 'Very Positive';
-    if (rate >= 0.70) return 'Mostly Positive';
-    if (rate >= 0.40) return 'Mixed';
-    if (rate >= 0.20) return 'Mostly Negative';
+    if (this.positive_rate() >= 0.95) return 'Overwhelmingly Positive';
+    if (this.positive_rate() >= 0.80) return 'Very Positive';
+    if (this.positive_rate() >= 0.70) return 'Mostly Positive';
+    if (this.positive_rate() >= 0.40) return 'Mixed';
+    if (this.positive_rate() >= 0.20) return 'Mostly Negative';
     return 'Overwhelmingly Negative';
   });
 }

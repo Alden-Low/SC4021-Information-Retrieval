@@ -1,125 +1,104 @@
-import { Injectable } from '@angular/core';
-import { GoogleGenAI, Type } from "@google/genai";
-
-export interface Review {
-  author: string;
-  playtime_hours: number;
-  posted_date: string;
-  is_recommended: boolean;
-  content: string;
-}
-
-export interface Term {
-  term: string;
-  count: number;
-}
-
-export interface GameData {
-  appid: number;
-  game_name: string;
-  genre: string;
-  records: number;
-  total_words: number;
-  avg_words_per_review: number;
-  pos_count: number;
-  neg_count: number;
-  pos_rate: number;
-  terms: Term[];
-  reviews: Review[];
-}
+import {FilterModel} from "@/src/models/filter-model";
+import {ReviewModel} from "@/src/models/review-model";
+import {SearchSumaryModel} from "@/src/models/search-sumary-model";
+import {HttpClient, HttpParams, HttpParamsOptions} from "@angular/common/http";
+import {inject, Inject, Injectable} from '@angular/core';
+import {catchError, delay, map, Observable, of} from "rxjs";
 
 @Injectable({
   providedIn: 'root'
 })
 export class SolrService {
+  private readonly baseUrl = '/solr/steam/select';
+  private http = inject(HttpClient);
+  
+  private applyFiltersToParams(params: HttpParams, filter: FilterModel): HttpParams {
+    if (filter.game) {
+      params = params.append('fq', `game_name:"${filter.game}"`);
+    }
+    if (filter.timelineDays && filter.timelineDays > 0) {
+      const daysAgo = new Date();
+      daysAgo.setDate(daysAgo.getDate() - filter.timelineDays);
+      const dateStr = daysAgo.toISOString();
+      params = params.append('fq', `timestamp_created:[${dateStr} TO NOW]`);
+    }
+    if (filter.playtimeHours && filter.playtimeHours > 0) {
+      const playtimeMinutes = filter.playtimeHours * 60;
+      params = params.append('fq', `playtime_minutes:[${playtimeMinutes} TO *]`);
+    }
+    return params;
+  }
+  
+  public getReviews(query: string, pageNr: number, filter: FilterModel): Observable<ReviewModel[]>  {
+    const rows = 10;
+    const start = pageNr * rows;
 
-  constructor() {
+    let params = new HttpParams()
+      .set('q', `review_text:(${query})`)
+      .set('q.op', 'AND')
+      .set('sort', 'timestamp_created desc')
+      .set('start', start.toString())
+      .set('rows', rows.toString())
+      .set('wt', 'json')
+      .set('fl', 'id:review_id,text:review_text,recommended:steam_vote,timestamp_created,game_name,player_name:author_name,player_playtime_minutes:playtime_minutes');
+    params = this.applyFiltersToParams(params, filter);
+    
+    return this.http.get<any>(this.baseUrl, { params }).pipe(
+      map(res => res.response.docs.map(doc => ({
+        id: doc.id ? doc.id[0].toString() : '',
+        text: doc.text ? doc.text[0] : '',
+        recommended: doc.recommended ? doc.recommended[0] : false,
+        timestamp_created: doc.timestamp_created ? doc.timestamp_created[0] : '',
+        game_name: doc.game_name ? doc.game_name[0] : 'Unknown',
+        player_name: doc.player_name ? doc.player_name[0] : 'Anonymous',
+        player_playtime_minutes: doc.player_playtime_minutes ? doc.player_playtime_minutes[0] : 0
+      })))
+    );
   }
 
-  async searchGame(query: string): Promise<GameData> {
-    return JSON.parse(`{
-      "appid": 1245620,
-      "game_name": "Elden Ring",
-      "genre": "Action RPG",
-      "records": 48291,
-      "total_words": 3863280,
-      "avg_words_per_review": 80.0,
-      "pos_count": 44428,
-      "neg_count": 3863,
-      "pos_rate": 0.92,
-      "terms": [
-        {
-          "term": "open world",
-          "count": 15420
+  public getSummary(query: string, filter: FilterModel): Observable<SearchSumaryModel> {
+    let params = new HttpParams()
+      .set('q', `review_text:(${query})`)
+      .set('q.op', 'AND')
+      .set('rows', '0')
+      .set('terms', 'true')
+      .set('terms.fl', 'review_text')
+      .set('terms.limit', '5')
+      .set('terms.mincount', '2')
+      .set('json.facet', JSON.stringify({
+        reviews_count: 'unique(review_id)',
+        positive_count: {
+          type: 'query',
+          q: 'steam_vote:true'
         },
-        {
-          "term": "boss fight",
-          "count": 12305
-        },
-        {
-          "term": "masterpiece",
-          "count": 9800
-        },
-        {
-          "term": "exploration",
-          "count": 8540
-        },
-        {
-          "term": "difficulty",
-          "count": 7200
+        negative_count: {
+          type: 'query',
+          q: 'steam_vote:false'
         }
-      ],
-      "reviews": [
-        {
-          "author": "Tarnished_One_99",
-          "playtime_hours": 145.5,
-          "posted_date": "2024-03-15",
-          "is_recommended": true,
-          "content": "An absolute masterpiece. The transition of the Souls formula to an open world is seamless. I spent 40 hours just in Limgrave before even fighting the first main boss. The sense of discovery is unmatched."
-        },
-        {
-          "author": "GitGudScrub",
-          "playtime_hours": 12.0,
-          "posted_date": "2024-02-28",
-          "is_recommended": false,
-          "content": "I really wanted to like this, but the PC port stutters are unbearable. The boss input reading is also ridiculous. Maybe I'll come back after a few patches."
-        },
-        {
-          "author": "LunarPrincess",
-          "playtime_hours": 300.2,
-          "posted_date": "2024-04-02",
-          "is_recommended": true,
-          "content": "Ranni's questline alone is better than most full games. The art direction in the underground cities is breathtaking. 10/10 would suffer again."
-        },
-        {
-          "author": "CasualDad",
-          "playtime_hours": 45.0,
-          "posted_date": "2024-03-10",
-          "is_recommended": true,
-          "content": "First FromSoft game I've actually managed to progress in. The spirit ashes make it accessible without ruining the challenge. Just don't give up!"
-        },
-        {
-          "author": "BladeOfMiquella",
-          "playtime_hours": 89.5,
-          "posted_date": "2024-03-22",
-          "is_recommended": true,
-          "content": "The sheer scale of the map is intimidating but rewarding. Every corner hides a dungeon, a weapon, or a terrifying enemy. Best game of the decade."
-        },
-        {
-          "author": "MetaChaser",
-          "playtime_hours": 60.0,
-          "posted_date": "2024-01-15",
-          "is_recommended": false,
-          "content": "PVP is a mess. Everyone just spams Rivers of Blood or Moonveil. Needs serious balancing updates before I can recommend it for multiplayer."
-        },
-        {
-          "author": "LoreHunter",
-          "playtime_hours": 210.0,
-          "posted_date": "2024-04-05",
-          "is_recommended": true,
-          "content": "George R.R. Martin's influence is subtle but present. Reading item descriptions to piece together the history of the Golden Order is a puzzle in itself. Incredible world-building."
+      }));
+    params = this.applyFiltersToParams(params, filter);
+
+    return this.http.get<any>(this.baseUrl, { params }).pipe(
+      map((response: any) => {
+        const facets = response.facets;
+        const positiveCount = facets.positive_count.count;
+        const negativeCount = facets.negative_count.count;
+
+        const termsData = response.terms?.review_text || [];
+        const terms: { term: string, count: number }[] = [];
+        for (let i = 0; i < termsData.length; i += 2) {
+          terms.push({
+            term: termsData[i],
+            count: termsData[i + 1]
+          });
         }
-      ]
-    }`);
+
+        return {
+          reviews_count: facets.reviews_count,
+          positive_count: positiveCount,
+          negative_count: negativeCount,
+          terms: terms
+        };
+      }));
   }
 }
