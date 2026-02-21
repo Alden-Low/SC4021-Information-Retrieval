@@ -44,14 +44,14 @@ export class SolrService {
     params = this.applyFiltersToParams(params, filter);
     
     return this.http.get<any>(this.baseUrl, { params }).pipe(
-      map(res => res.response.docs.map(doc => ({
-        id: doc.id ? doc.id[0].toString() : '',
-        text: doc.text ? doc.text[0] : '',
-        recommended: doc.recommended ? doc.recommended[0] : false,
-        timestamp_created: doc.timestamp_created ? doc.timestamp_created[0] : '',
-        game_name: doc.game_name ? doc.game_name[0] : 'Unknown',
-        player_name: doc.player_name ? doc.player_name[0] : 'Anonymous',
-        player_playtime_minutes: doc.player_playtime_minutes ? doc.player_playtime_minutes[0] : 0
+      map(res => (res.response?.docs ?? []).map((doc: any) => ({
+        id: (doc.id ?? '').toString(),
+        text: doc.text ?? '',
+        recommended: !!doc.recommended,
+        timestamp_created: doc.timestamp_created ?? '',
+        game_name: doc.game_name ?? 'Unknown',
+        player_name: doc.player_name ?? 'Anonymous',
+        player_playtime_minutes: Number(doc.player_playtime_minutes ?? 0),
       })))
     );
   }
@@ -61,6 +61,7 @@ export class SolrService {
       .set('q', `review_text:(${query})`)
       .set('q.op', 'AND')
       .set('rows', '0')
+      .set('wt', 'json')
       .set('terms', 'true')
       .set('terms.fl', 'review_text')
       .set('terms.limit', '5')
@@ -79,26 +80,23 @@ export class SolrService {
     params = this.applyFiltersToParams(params, filter);
 
     return this.http.get<any>(this.baseUrl, { params }).pipe(
-      map((response: any) => {
-        const facets = response.facets;
-        const positiveCount = facets.positive_count.count;
-        const negativeCount = facets.negative_count.count;
+    map((response: any) => {
+      const facets = response.facets ?? {};
+      const positiveCount = facets.positive_count?.count ?? 0;
+      const negativeCount = facets.negative_count?.count ?? 0;
 
-        const termsData = response.terms?.review_text || [];
-        const terms: { term: string, count: number }[] = [];
-        for (let i = 0; i < termsData.length; i += 2) {
-          terms.push({
-            term: termsData[i],
-            count: termsData[i + 1]
-          });
-        }
+      const termsData = response.terms?.review_text ?? [];
+      const terms: { term: string, count: number }[] = [];
+      for (let i = 0; i < termsData.length; i += 2) {
+        terms.push({ term: termsData[i], count: termsData[i + 1] });
+      }
 
-        return {
-          reviews_count: facets.reviews_count,
-          positive_count: positiveCount,
-          negative_count: negativeCount,
-          terms: terms
-        };
-      }));
+      return {
+        reviews_count: facets.reviews_count ?? 0,
+        positive_count: positiveCount,
+        negative_count: negativeCount,
+        terms
+      };
+    }));
   }
 }

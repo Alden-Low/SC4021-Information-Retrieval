@@ -136,14 +136,14 @@ export class AppComponent implements OnInit {
     this.solrService.getReviews(this.searchTerm(), this.currentPageNr(), this.filter())
       .pipe(finalize(() => this.isLoadingReviews.set(false)))
       .subscribe({
-        error: () => this.error.set("Failed to fetch data from backend. Please try again."),
+        error: (e) => { console.error(e); this.error.set("Failed to fetch data from backend. Please try again."); },
         next: (data) => this.reviews.set(data)
     });
     
     this.solrService.getSummary(this.searchTerm(), this.filter())
       .pipe(finalize(() => this.isLoadingSearchSummary.set(false)))
       .subscribe({
-      error: () => this.error.set("Failed to fetch data from backend. Please try again."),
+      error: (e) => { console.error(e); this.error.set("Failed to fetch data from backend. Please try again."); },
       next: (data) => this.searchSummary.set(data)
     });
     
