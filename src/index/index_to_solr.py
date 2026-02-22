@@ -108,6 +108,8 @@ def main():
                 "review_id": review_id,
                 "appid": obj.get("appid"),
                 "game_name": obj.get("game_name"),
+                "username": obj.get("username"),
+                "steamid": str(obj.get("steamid")) if obj.get("steamid") is not None else None,
                 "genre": obj.get("genre"),
                 "language": obj.get("language"),
                 "review_text": obj.get("review_text"),
