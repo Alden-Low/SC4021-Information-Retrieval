@@ -224,3 +224,6 @@ data/**/*.jsonl
 .safetensors
 .DS_STORE
 Video_Games.json
+
+#Ignore Bert, too big
+bert_subjectivity/
