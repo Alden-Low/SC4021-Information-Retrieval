@@ -221,3 +221,6 @@ data/**/*.jsonl
 !data/
 !data/raw/
 !data/processed/
+.safetensors
+.DS_STORE
+Video_Games.json
