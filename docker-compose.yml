@@ -49,11 +49,17 @@ services:
     website:
         build:
             context: ./src/website
+        environment:
+            SOLR_PROXY_TARGET: http://solr:8983
         ports:
             - "3000:3000"
         depends_on:
             solr:
                 condition: service_healthy
+            solr-schema-setup:
+                condition: service_completed_successfully
+            solr-indexer:
+                condition: service_completed_successfully
 
 volumes:
     steam_data:
