@@ -22,7 +22,7 @@ import { CommonModule } from '@angular/common';
                     <span>{{ review.game_name }}</span>
                     <span class="text-slate-300 dark:text-slate-700 hidden sm:inline">|</span>
                     <span class="flex items-center gap-1.5">
-                      <span class="material-icons-outlined text-base">schedule</span> {{ review.player_playtime_minutes }} hrs on record
+                      <span class="material-icons-outlined text-base">schedule</span> {{ getRoundedHours(review.player_playtime_minutes) }} hrs on record
                     </span>
                     <span class="text-slate-300 dark:text-slate-700 hidden sm:inline">|</span>
                     <span>Posted {{ review.timestamp_created | date:'longDate'}}</span>
@@ -82,5 +82,9 @@ export class ReviewListComponent {
       this.currentPageNr.set(this.currentPageNr() - 1);
       this.pageChange.emit()
     }
+  }
+
+  protected getRoundedHours(minutes: number | null | undefined): number {
+    return Math.ceil((minutes ?? 0) / 60);
   }
 }
