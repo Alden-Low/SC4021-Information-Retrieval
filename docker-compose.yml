@@ -31,7 +31,12 @@ services:
                 condition: service_healthy
         volumes:
             - ./Scripts/setup-solr-schema.sh:/script.sh
-        entrypoint: ["/bin/sh", "/script.sh"]
+        entrypoint:
+            [
+                "/bin/sh",
+                "-c",
+                "sed 's/\r$//' /script.sh > /tmp/script.sh && exec /bin/sh /tmp/script.sh",
+            ]
     solr-indexer:
         build:
             context: ./src/index
