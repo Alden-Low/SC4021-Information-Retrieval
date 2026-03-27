@@ -23,11 +23,11 @@ from nltk import pos_tag
 from transformers import DistilBertForSequenceClassification, DistilBertTokenizer
 
 
-INPUT_FILE = "../data/eval_labelled_combined.jsonl"
-OUTPUT_FILE = "wsd_output.jsonl"
+INPUT_FILE = "../evaluation/data/eval_labelled_combined.jsonl"
+OUTPUT_FILE = "../evaluation/results/wsd_output.jsonl"
 TEXT_COLUMN = "review_text"
 
-BERT_PATH = "bert_subjectivity"
+BERT_PATH = "../models/bert_subjectivity"
 SVM_PATH = "polarity_linear_svm_model.pkl"
 
 SUBJECTIVITY_THRESHOLD = 0.1

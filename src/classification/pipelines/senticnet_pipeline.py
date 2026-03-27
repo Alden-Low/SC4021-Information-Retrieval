@@ -14,12 +14,12 @@ from nltk.corpus import stopwords
 from transformers import DistilBertForSequenceClassification, DistilBertTokenizer
 
 
-INPUT_FILE = "../data/eval_labelled_combined.jsonl"
-OUTPUT_FILE = "senticnet_output.jsonl"
-SENTICNET_FILE = "senticnet.csv"
+INPUT_FILE = "../evaluation/data/eval_labelled_combined.jsonl"
+OUTPUT_FILE = "../evaluation/results/senticnet_output.jsonl"
+SENTICNET_FILE = "../archive/senticnet.csv"
 TEXT_COLUMN = "review_text"
 
-BERT_PATH = "bert_subjectivity"
+BERT_PATH = "../models/bert_subjectivity"
 
 SUBJECTIVITY_THRESHOLD = 0.1
 

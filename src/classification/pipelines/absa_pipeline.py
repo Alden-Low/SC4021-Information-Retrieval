@@ -10,11 +10,11 @@ nltk.download('punkt_tab', quiet=True)
 from nltk.tokenize import sent_tokenize
 
 
-INPUT_FILE = "../data/eval_labelled_combined.jsonl"
-OUTPUT_FILE = "absa_output.jsonl"
+INPUT_FILE = "../evaluation/data/eval_labelled_combined.jsonl"
+OUTPUT_FILE = "../evaluation/results/absa_output.jsonl"
 TEXT_COLUMN = "review_text"
 
-BERT_PATH = "bert_subjectivity"
+BERT_PATH = "../models/bert_subjectivity"
 
 # Sentence-level sentiment model
 SENTIMENT_MODEL = "cardiffnlp/twitter-roberta-base-sentiment-latest"

@@ -7,8 +7,8 @@ name = input("Enter your name: ").strip()
 
 # Paths
 BASE_DIR = Path(__file__).resolve().parents[2]  # Project root
-OUTPUT_FILE_NAME = BASE_DIR / "src" / "classification" / "data" / f"eval_labelled_{name}.jsonl"
-INPUT_FILE_NAME = BASE_DIR / "src" / "classification" / "data" / "eval.jsonl"
+OUTPUT_FILE_NAME = BASE_DIR / "src" / "classification" / "evaluation" / "data" / f"eval_labelled_{name}.jsonl"
+INPUT_FILE_NAME = BASE_DIR / "src" / "classification" / "evaluation" / "data" / "eval.jsonl"
 
 # Mapping for key presses
 key_mapping = {

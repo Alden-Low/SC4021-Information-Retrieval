@@ -1,6 +1,6 @@
 import json
 
-INPUT_FILE = "data/eval_labelled_joey.jsonl"
+INPUT_FILE = "../evaluation/data/eval_labelled_joey.jsonl"
 
 seen = set()
 kept = []

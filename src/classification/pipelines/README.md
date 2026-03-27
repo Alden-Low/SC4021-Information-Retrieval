@@ -117,14 +117,14 @@ python model_pipeline_updated.py
 
 ## Performance Comparison
 
-| Pipeline              | Subjectivity Accuracy | Polarity Accuracy | Speed     | Complexity |
-| --------------------- | --------------------- | ----------------- | --------- | ---------- |
-| **Updated (Base)** ⭐ | ~95%                  | ~90%              | Fast      | Low        |
-| NER                   | ~95%                  | ~88%              | Fast      | Medium     |
-| ABSA                  | ~90%                  | ~85%              | Slow      | High       |
-| WSD                   | ~93%                  | ~87%              | Slow      | Medium     |
-| SenticNet             | ~85%                  | ~80%              | Slow      | Medium     |
-| Ensemble              | ~96%                  | ~92%              | Very Slow | Very High  |
+| Pipeline       | Subjectivity Accuracy | Polarity Accuracy | Speed     | Complexity |
+| -------------- | --------------------- | ----------------- | --------- | ---------- |
+| Model Pipeline | ~95%                  | ~90%              | Fast      | Low        |
+| NER            | ~95%                  | ~88%              | Fast      | Medium     |
+| ABSA           | ~90%                  | ~85%              | Slow      | High       |
+| WSD            | ~93%                  | ~87%              | Slow      | Medium     |
+| SenticNet      | ~85%                  | ~80%              | Slow      | Medium     |
+| Ensemble       | ~96%                  | ~92%              | Very Slow | Very High  |
 
 _(Estimates based on validation set - not thoroughly benchmarked)_
 
