@@ -1,7 +1,7 @@
 import {FilterModel} from "@/src/models/filter-model";
 import {ReviewModel} from "@/src/models/review-model";
 import {SearchSumaryModel} from "@/src/models/search-sumary-model";
-import {Component, signal, inject, OnInit, computed, effect} from '@angular/core';
+import {Component, signal, inject, OnInit, computed} from '@angular/core';
 import {CommonModule, ViewportScroller} from '@angular/common';
 import {finalize} from "rxjs";
 import { HeaderComponent } from './components/header.component';
@@ -121,8 +121,7 @@ export class AppComponent implements OnInit {
   
   protected onSearchTerm() {
     this.currentPageNr.set(0);
-    this.filter.set({game: null, timelineDays: null, playtimeHours: null});
-    this.onSearch();
+    this.onSearch().then();
   }
 
   async onSearch() {

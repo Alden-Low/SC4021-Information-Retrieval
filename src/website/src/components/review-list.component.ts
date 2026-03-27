@@ -65,9 +65,9 @@ import { CommonModule } from '@angular/common';
   `
 })
 export class ReviewListComponent {
-  protected readonly reviews = input.required<ReviewModel[]>();
-  protected readonly currentPageNr = model.required<number>();
-  protected readonly maxPageNr = model.required<number>();
+  public readonly reviews = input.required<ReviewModel[]>();
+  public readonly currentPageNr = model.required<number>();
+  public readonly maxPageNr = model.required<number>();
   public readonly pageChange = output<void>();
   
   protected goNextPage() {

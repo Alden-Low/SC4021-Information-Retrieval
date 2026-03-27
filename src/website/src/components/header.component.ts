@@ -1,4 +1,4 @@
-import {Component, EventEmitter, model, output, Output, signal} from '@angular/core';
+import {Component, model, output} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 
 @Component({
@@ -33,7 +33,7 @@ import { FormsModule } from '@angular/forms';
   `
 })
 export class HeaderComponent {
-  protected readonly searchTerm = model.required<string>();
+  public readonly searchTerm = model.required<string>();
   public search = output<void>()
 
   onSearch() {

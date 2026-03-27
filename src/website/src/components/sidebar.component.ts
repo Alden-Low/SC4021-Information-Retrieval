@@ -72,7 +72,7 @@ import {FormsModule} from "@angular/forms";
   `
 })
 export class SidebarComponent implements OnInit{
-  protected readonly filter = model.required<FilterModel>();
+  public readonly filter = model.required<FilterModel>();
   public change = output<void>();
   
   protected readonly gameOptions: { label: string, value: string | null, default: boolean }[] = [
@@ -98,7 +98,11 @@ export class SidebarComponent implements OnInit{
   ];
   
   ngOnInit() {
-    this.setDefaults();
+    this.filter.set({
+      timelineDays: this.timelineOptions.find(option => option.default)?.value || null,
+      game: this.gameOptions.find(option => option.default)?.value || null,
+      playtimeHours: this.playtimeOptions.find(option => option.default)?.value || null
+    });
   }
   
   protected setDefaults(){
@@ -107,6 +111,7 @@ export class SidebarComponent implements OnInit{
       game: this.gameOptions.find(option => option.default)?.value || null,
       playtimeHours: this.playtimeOptions.find(option => option.default)?.value || null
     });
+    this.change.emit();
   }
   
   protected updateSelectedTimeline(event: Event) {
