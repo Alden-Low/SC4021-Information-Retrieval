@@ -19,6 +19,12 @@ SVM_PATH = "polarity_linear_svm_model.pkl"
 OBJECTIVE_THRESHOLD = 0.3
 
 
+def clean_text(s):
+    s = s.lower()
+    s = s.strip()
+    return s
+
+
 device = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
 
 
@@ -67,6 +73,8 @@ def get_subjectivity_probs(texts, batch_size=16, max_length=256):
 with open(INPUT_FILE, "r", encoding="utf-8") as f:
     df = pd.read_json(io.StringIO(f.read()), lines=True)
 
+df = df.dropna(subset=[TEXT_COLUMN])
+df[TEXT_COLUMN] = df[TEXT_COLUMN].apply(clean_text)
 texts = df[TEXT_COLUMN].astype(str).tolist()
 num_samples = len(texts)
 

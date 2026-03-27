@@ -2,7 +2,7 @@ import io
 import pandas as pd
 from sklearn.metrics import accuracy_score, classification_report
 
-with open("absa_output.jsonl", "r", encoding="utf-8") as f:
+with open("ner_output.jsonl", "r", encoding="utf-8") as f:
     df_output = pd.read_json(io.StringIO(f.read()), lines=True)
 
 with open(r"C:\Users\alden\Documents\GitHub\Information-Retrieval-project\src\classification\data\eval_labelled_combined.jsonl", "r", encoding="utf-8") as f:
