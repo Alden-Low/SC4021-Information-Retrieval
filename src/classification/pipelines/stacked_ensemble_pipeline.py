@@ -18,6 +18,10 @@ SVM_PATH = "../models/polarity_linear_svm_model.pkl"
 # If BERT's subjectivity probability is below this, label as objective (0)
 OBJECTIVE_THRESHOLD = 0.3
 
+# SVM confidence threshold: predictions below this are treated as objective (0)
+# LinearSVC decision_function scores further from 0 = more confident
+SVM_CONFIDENCE_THRESHOLD = 0.15
+
 
 def clean_text(s):
     s = s.lower()
@@ -91,18 +95,21 @@ bert_time = bert_end - bert_start
 # SVM: get polarity predictions and decision scores for all texts
 svm_start = time.perf_counter()
 pol_preds = pol_svm.predict(texts)
+confidence_scores = pol_svm.decision_function(texts)
 svm_end = time.perf_counter()
 svm_time = svm_end - svm_start
 
 # STACKED ENSEMBLE: combine BERT probability with SVM prediction
 # - If BERT subjectivity prob < OBJECTIVE_THRESHOLD -> label as 0 (objective)
-# - Otherwise -> use SVM polarity, weighted by BERT's confidence
+# - Otherwise -> use SVM polarity with confidence check
 sentiments = np.array([0] * num_samples, dtype=object)
 
-for i, (subj_prob, pol_pred) in enumerate(zip(subj_probs, pol_preds)):
+for i, (subj_prob, pol_pred, conf_score) in enumerate(zip(subj_probs, pol_preds, confidence_scores)):
     if subj_prob >= OBJECTIVE_THRESHOLD:
-        # subjective: use SVM polarity
-        if pol_pred == "POSITIVE":
+        # subjective: use SVM polarity if confident enough
+        if abs(conf_score) < SVM_CONFIDENCE_THRESHOLD:
+            sentiments[i] = 0  # low confidence -> neutral
+        elif pol_pred == "POSITIVE":
             sentiments[i] = 1
         else:
             sentiments[i] = -1

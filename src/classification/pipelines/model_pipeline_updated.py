@@ -13,6 +13,10 @@ TEXT_COLUMN = "review_text"
 
 BERT_PATH = "../models/bert_subjectivity"
 SVM_PATH = "../models/polarity_linear_svm_model.pkl"
+
+# SVM confidence threshold: predictions below this are treated as objective (0)
+# LinearSVC decision_function scores further from 0 = more confident
+SVM_CONFIDENCE_THRESHOLD = 0.15
 def clean_text(s):
     s = s.lower()
     s = s.strip()
@@ -92,13 +96,15 @@ svm_start = time.perf_counter()
 
 if len(subjective_texts) > 0:
     pol_preds = pol_svm.predict(subjective_texts)
+    confidence_scores = pol_svm.decision_function(subjective_texts)
 
-    for i, pol in zip(subjective_idx, pol_preds):
-        if pol == "POSITIVE":
-            pol = 1
+    for i, (pol, score) in zip(subjective_idx, zip(pol_preds, confidence_scores)):
+        if abs(score) < SVM_CONFIDENCE_THRESHOLD:
+            sentiments[i] = 0  # low confidence -> treat as objective
+        elif pol == "POSITIVE":
+            sentiments[i] = 1
         else:
-            pol = -1
-        sentiments[i] = pol
+            sentiments[i] = -1
 
 svm_end = time.perf_counter()
 svm_time = svm_end - svm_start

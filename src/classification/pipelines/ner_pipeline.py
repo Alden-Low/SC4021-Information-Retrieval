@@ -18,6 +18,10 @@ SVM_PATH = "../models/polarity_linear_svm_model.pkl"
 
 SUBJECTIVITY_THRESHOLD = 0.1
 
+# SVM confidence threshold: predictions below this are treated as objective (0)
+# LinearSVC decision_function scores further from 0 = more confident
+SVM_CONFIDENCE_THRESHOLD = 0.15
+
 # Mapping from spaCy entity types to neutral placeholders
 ENTITY_PLACEHOLDERS = {
     "PERSON":   "PERSON_ENTITY",
@@ -140,8 +144,14 @@ ner_time = ner_end - ner_start
 svm_start = time.perf_counter()
 if len(ner_texts) > 0:
     pol_preds = pol_svm.predict(ner_texts)
-    for i, pol in zip(subjective_idx, pol_preds):
-        sentiments[i] = 1 if pol == "POSITIVE" else -1
+    confidence_scores = pol_svm.decision_function(ner_texts)
+    for i, (pol, score) in zip(subjective_idx, zip(pol_preds, confidence_scores)):
+        if abs(score) < SVM_CONFIDENCE_THRESHOLD:
+            sentiments[i] = 0  # low confidence -> treat as objective
+        elif pol == "POSITIVE":
+            sentiments[i] = 1
+        else:
+            sentiments[i] = -1
 svm_end = time.perf_counter()
 svm_time = svm_end - svm_start
 
