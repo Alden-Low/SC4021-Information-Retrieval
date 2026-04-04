@@ -24,19 +24,19 @@ pip install -r requirements.txt
 
 - Excecution
     1. Crawl steam reviews
-    python src/crawl/Steam_scraper.py
+    python src/crawl/Steam_scraper.py\
     Output: python src/crawl/Steam_scraper.py
 
     2. Enrich reviewer username
-    python src/processing/ID_to_username.py
+    python src/processing/ID_to_username.py\
     Output:
         1. python src/processing/ID_to_username.py
         2. data/processed/ID_to_username.json
 
     3. Clean dataset
-    data/processed/Steam_Reviews_Improved.jsonl
+    data/processed/Steam_Reviews_Improved.jsonl\
     Output: data/processed/Steam_Reviews_Clean.jsonl
 
     4. Compute corpus statistics
-    python src/analysis/statistics.py
+    python src/analysis/statistics.py\
     Output: data/processed/corpus_summary_by_game.csv
