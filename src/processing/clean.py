@@ -5,7 +5,7 @@ from pathlib import Path
 INPUT_PATH = Path("data/processed/Steam_Reviews_Improved.jsonl")   # improved input
 OUTPUT_PATH = Path("data/processed/Steam_Reviews_Clean.jsonl")     # clean output
 
-MIN_ENGLISH_RATIO = 0.80  # adjust if needed (0.70–0.85 typical)
+MIN_ENGLISH_RATIO = 0.80  # adjust if and when needed
 
 def normalize_whitespace(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
@@ -49,7 +49,7 @@ def main():
             text = (obj.get("review_text") or "").strip()
 
             if not review_id:
-                # If no review_id, cannot dedup reliably; drop it.
+                # If no review_id, cannot deduplicate reliably; drop it.
                 removed_dup += 1
                 continue
 
@@ -74,7 +74,7 @@ def main():
     print("\n=== Overall cleaning ===")
     print(f"Input records (lines): {total}")
     print(f"Kept: {kept}")
-    print(f"Removed duplicates/missing-id: {removed_dup}")
+    print(f"Removed duplicates and missing-id: {removed_dup}")
     print(f"Removed empty: {removed_empty}")
     print(f"Removed non-English (ratio<{MIN_ENGLISH_RATIO}): {removed_lang}")
     print(f"Bad JSON lines skipped: {bad_json}")

@@ -256,7 +256,7 @@ def main():
             successful_games += 1
 
     print(f"\n{'='*70}")
-    print(f"✅ Finished crawling")
+    print(f"Finished crawling")
     print(f"{'='*70}")
     print(f"Total valid reviews collected: {total}")
     print(f"Games with full quota: {successful_games}/{len(GAMES)}")
