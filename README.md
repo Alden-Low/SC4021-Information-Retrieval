@@ -30,7 +30,7 @@ src/
 │       └── ID_to_username.py
 ```
 
-### Virtual environment setup\
+### Virtual environment setup
 ```bash
     python -m venv .venv\
     .\.venv\Scripts\Activate.ps1
@@ -48,6 +48,7 @@ src/
 ```bash
 python src/crawl/Steam_scraper.py
 ``` 
+##### Output
     Output: data/raw/Steam_Reviews_Raw.jsonl
 
 #### 2. Enrich reviewer username
@@ -77,7 +78,7 @@ python src/analysis/statistics.py
     Output: data/processed/corpus_summary_by_game.csv
 
 ## Alternative
-**Alternatively**, the Steam_Reviews_Clean.jsonl found in data/processed can be taken and used for the later steps
+**Alternatively**, the Steam_Reviews_Clean.jsonl found in data/processed can be taken and used for the later steps directly
 
 ## Indexing
 
