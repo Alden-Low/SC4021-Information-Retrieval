@@ -43,6 +43,16 @@ pip install -r requirements.txt
 
 **Alternatively**, the Steam_Reviews_Clean.jsonl found in data/processed can be taken and used for the later steps
 
+## Indexing
+
+```bash
+npm install
+npm run dev
+docker compose up -d solr
+docker compose run --rm solr-schema-setup
+docker compose run --rm solr-indexer
+```
+
 ## Classification
 
 Two-stage sentiment classification system for Steam game reviews: **Subjectivity Detection** → **Polarity Classification**
