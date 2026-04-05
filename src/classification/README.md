@@ -94,9 +94,8 @@ See `evaluation/accuracy_test.py` for metrics.
 
 Old versions and experimental outputs:
 
-- `archive/model_pipeline.py` - Original pipeline version
 - `archive/deprecated_models/` - Earlier SVM/NB variants
-- `archive/` - Pipeline outputs from all experiments
+- `archive/old_notebooks/` - Pipeline outputs from all experiments
 
 ---
 
