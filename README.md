@@ -32,8 +32,8 @@ src/
 
 ### Virtual environment setup
 ```bash
-    python -m venv .venv\
-    .\.venv\Scripts\Activate.ps1
+python -m venv .venv\
+.\.venv\Scripts\Activate.ps1
 ```
 ### Steam API Key
     1. Log into steam
