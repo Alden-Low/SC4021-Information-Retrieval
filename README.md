@@ -46,8 +46,12 @@ pip install -r requirements.txt
 ## Indexing
 
 ```bash
+cd src/website
 npm install
 npm run dev
+```
+
+```bash
 docker compose up -d solr
 docker compose run --rm solr-schema-setup
 docker compose run --rm solr-indexer
