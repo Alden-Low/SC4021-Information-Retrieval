@@ -12,12 +12,29 @@ Install dependencies
 ```bash
 pip install -r requirements.txt
 ```
+### Module stucture
+```
+src/
+│
+├── data/
+│   ├── raw/
+│   └── processed/
+│
+├── src/
+│   ├── analysis/
+│   │   └── statistics.py
+│   ├── crawl/
+│   │   └── Steam_scraper.py
+│   └── processing/
+│       ├── clean.py
+│       └── ID_to_username.py
+```
 
 ### Virtual environment setup\
-    ```bash
+```bash
     python -m venv .venv\
     .\.venv\Scripts\Activate.ps1
-    ```
+```
 ### Steam API Key
     1. Log into steam
     2. Go to https://steamcommunity.com/dev/apikey
@@ -27,32 +44,32 @@ pip install -r requirements.txt
 
 ### Excecution
 #### 1. Crawl steam reviews
-    ```bash
+```bash
     python src/crawl/Steam_scraper.py
-    ``` 
+``` 
     Output: data/raw/Steam_Reviews_Raw.jsonl
 
 #### 2. Enrich reviewer username
-    ```bash
+```bash
     python src/processing/ID_to_username.py
-    ```
+```
     Output:
         1. data/processed/ID_to_username.json
         2. data/processed/Steam_Reviews_Improved.jsonl
 
 #### 3. Clean dataset
-    ```bash
+```bash
     python src/processing/clean.py
-    ```
+```
     Output: data/processed/Steam_Reviews_Clean.jsonl
 
 #### 4. Compute corpus statistics
-    ```bash
+```bash
     python src/analysis/statistics.py
-    ```
+```
     Output: data/processed/corpus_summary_by_game.csv
 
-#### Alternative
+### Alternative
 **Alternatively**, the Steam_Reviews_Clean.jsonl found in data/processed can be taken and used for the later steps
 
 ## Indexing
