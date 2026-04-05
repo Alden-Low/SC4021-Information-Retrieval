@@ -89,16 +89,3 @@ Helper scripts in `utils/`:
 - **Polarity**: Linear SVM (>90% accuracy on subjective reviews)
 
 See `evaluation/accuracy_test.py` for metrics.
-
-## Archive
-
-Old versions and experimental outputs:
-
-- `archive/deprecated_models/` - Earlier SVM/NB variants
-- `archive/old_notebooks/` - Pipeline outputs from all experiments
-
----
-
-**Last Updated**: 2026-03-27
-**Status**: Production-ready (two-stage approach)
-**Owner**: Team experimenting with different sentiment analysis approaches
