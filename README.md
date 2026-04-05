@@ -79,7 +79,7 @@ python accuracy_test.py
 
 ### Pipelines
 
-See `pipelines/README.md` for detailed comparison of all approaches.
+See `classification/pipelines/README.md` for detailed comparison of all approaches.
 
 #### Active Pipeline: `model_pipeline_updated.py`
 
@@ -88,7 +88,7 @@ See `pipelines/README.md` for detailed comparison of all approaches.
 - **Input**: Review text from eval_labelled_combined.jsonl
 - **Output**: JSON with sentiment labels (1=pos, 0=neutral, -1=neg)
 
-#### Experimental Pipelines (in `pipelines/`)
+#### Experimental Pipelines (in `classification/pipelines/`)
 
 1. `ner_pipeline.py` - NER-based entity replacement
 2. `absa_pipeline.py` - Aspect-Based Sentiment Analysis
@@ -100,12 +100,12 @@ See `pipelines/README.md` for detailed comparison of all approaches.
 
 #### Training Data
 
-- Location: `training/data/train.jsonl`
+- Location: `classification/training/data/train.jsonl`
 - Used for: Fine-tuning BERT and training SVM models
 
 #### Evaluation Data
 
-- Location: `evaluation/data/`
+- Location: `classification/evaluation/data/`
 - Files:
   - `eval.jsonl` - Raw evaluation set
   - `eval_labelled_combined.jsonl` - Combined manual labels from annotators
@@ -114,12 +114,12 @@ See `pipelines/README.md` for detailed comparison of all approaches.
 
 #### Test Arrays
 
-- Location: `evaluation/results/`
+- Location: `classification/evaluation/results/`
 - `.npy` files for reproducible evaluation
 
 ### Utilities
 
-Helper scripts in `utils/`:
+Helper scripts in `classification/utils/`:
 
 - `combine_sentiment_evals.py` - Merge different annotator labels
 - `refine_eval.py` - Clean and validate evaluation data
@@ -133,4 +133,4 @@ Helper scripts in `utils/`:
 - **Subjectivity**: DistilBERT (>95% accuracy)
 - **Polarity**: Linear SVM (>90% accuracy on subjective reviews)
 
-See `evaluation/accuracy_test.py` for metrics.
+See `classification/evaluation/accuracy_test.py` for metrics.
