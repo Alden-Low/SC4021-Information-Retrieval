@@ -55,6 +55,7 @@ python src/crawl/Steam_scraper.py
 ```bash
 python src/processing/ID_to_username.py
 ```
+##### Output
     Output:
         1. data/processed/ID_to_username.json
         2. data/processed/Steam_Reviews_Improved.jsonl
@@ -64,6 +65,7 @@ python src/processing/ID_to_username.py
 ```bash
 python src/processing/clean.py
 ```
+##### Output
     Output: data/processed/Steam_Reviews_Clean.jsonl
 
 #### 4. Compute corpus statistics
@@ -71,6 +73,7 @@ python src/processing/clean.py
 ```bash
 python src/analysis/statistics.py
 ```
+##### Output
     Output: data/processed/corpus_summary_by_game.csv
 
 ## Alternative
