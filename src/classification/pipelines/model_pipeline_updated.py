@@ -22,7 +22,6 @@ def clean_text(s):
     s = s.strip()
     return s
 
-# TODO: change according to what you using - mps is for MacOS
 device = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
 
 
@@ -43,7 +42,6 @@ print(f"Model loading time: {load_time:.4f} s")
 
 
 # BERT predictions
-# TODO: change batch_size if your computer can handle it 16,32,64,etc.
 def predict_distilbert(texts, batch_size=16, max_length=256, threshold=0.1):
     preds = []
 

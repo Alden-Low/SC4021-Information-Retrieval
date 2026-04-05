@@ -99,10 +99,7 @@ load_time = load_end - load_start
 print(f"Model loading time: {load_time:.4f} s")
 
 
-# ============================================================================
 # BERT: Subjectivity Detection
-# ============================================================================
-
 def get_subjectivity_probs(texts, batch_size=16, max_length=256):
     """Returns BERT's subjectivity probability for each text."""
     all_probs = []
@@ -129,9 +126,7 @@ def get_subjectivity_probs(texts, batch_size=16, max_length=256):
     return np.concatenate(all_probs)
 
 
-# ============================================================================
 # NER: Entity Replacement
-# ============================================================================
 
 def ner_replace(text):
     """Replace named entities with neutral placeholders."""
@@ -146,9 +141,7 @@ def ner_replace(text):
     return result
 
 
-# ============================================================================
 # ABSA: Sentence-Level Voting (Fallback)
-# ============================================================================
 
 def get_sentence_sentiment(sentence):
     """Get sentiment for a single sentence using RoBERTa."""
@@ -196,9 +189,7 @@ def absa_polarity(text, neutral_margin=ABSA_NEUTRAL_MARGIN):
         return -1
 
 
-# ============================================================================
 # HYBRID PIPELINE
-# ============================================================================
 
 # Load data
 df = pd.read_json(INPUT_FILE, lines=True)
@@ -332,4 +323,4 @@ print(f"OUTPUT PREDICTIONS:")
 print(f"  Positive: {(sentiments == 1).sum()}")
 print(f"  Negative: {(sentiments == -1).sum()}")
 print(f"  Neutral/Objective: {(sentiments == 0).sum()}")
-print(f"\n✅ Results saved to: {OUTPUT_FILE}")
+print(f"\n Results saved to: {OUTPUT_FILE}")
