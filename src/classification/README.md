@@ -6,14 +6,13 @@ Two-stage sentiment classification system for Steam game reviews: **Subjectivity
 
 ```
 classification/
-├── pipelines/              # Classification pipeline implementations
-├── models/                 # Production models
-├── evaluation/             # Evaluation scripts and test data
-├── training/               # Training scripts and training data
-├── utils/                  # Utility scripts for data processing
+classification/
 ├── archive/                # Old versions and experimental results
-├── data/                   # Active dataset directory (raw/processed)
-└── bert.ipynb             # Root notebook (top-level)
+├── evaluation/             # Evaluation scripts and test data
+├── models/                 # Production models
+├── pipelines/              # Classification pipeline implementations
+├── training/               # Training scripts and training data
+└── utils/                  # Utility scripts for data processing
 ```
 
 ## Quick Start
