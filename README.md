@@ -44,32 +44,36 @@ src/
 
 ### Excecution
 #### 1. Crawl steam reviews
+##### Run
 ```bash
-    python src/crawl/Steam_scraper.py
+python src/crawl/Steam_scraper.py
 ``` 
     Output: data/raw/Steam_Reviews_Raw.jsonl
 
 #### 2. Enrich reviewer username
+##### Run
 ```bash
-    python src/processing/ID_to_username.py
+python src/processing/ID_to_username.py
 ```
     Output:
         1. data/processed/ID_to_username.json
         2. data/processed/Steam_Reviews_Improved.jsonl
 
 #### 3. Clean dataset
+##### Run
 ```bash
-    python src/processing/clean.py
+python src/processing/clean.py
 ```
     Output: data/processed/Steam_Reviews_Clean.jsonl
 
 #### 4. Compute corpus statistics
+##### Run
 ```bash
-    python src/analysis/statistics.py
+python src/analysis/statistics.py
 ```
     Output: data/processed/corpus_summary_by_game.csv
 
-### Alternative
+## Alternative
 **Alternatively**, the Steam_Reviews_Clean.jsonl found in data/processed can be taken and used for the later steps
 
 ## Indexing
