@@ -155,8 +155,3 @@ All pipelines output JSONL with this structure:
 - `1` = POSITIVE sentiment
 - `0` = NEUTRAL / OBJECTIVE
 - `-1` = NEGATIVE sentiment
-
----
-
-**Last Updated**: 2026-03-27
-**Recommendation**: Start with `model_pipeline_updated.py`, benchmark alternatives as needed
